@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Web học tập</title>
+
+  <!-- Firebase v8 (dễ dùng nhất) -->
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-storage.js"></script>
+
+  <style>
+    body { font-family: Arial; background: #f0f0f0; }
+    header { background: #333; color: white; padding: 10px; text-align: center; }
+    button { padding: 8px; margin: 5px; }
+    .box { background: white; padding: 10px; margin: 15px; border-radius: 10px; }
+    img { max-width: 200px; display: block; margin-top: 5px; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h2>📚 Web chia sẻ bài tập</h2>
+  <button onclick="login()">Đăng nhập</button>
+</header>
+
+<div class="box">
+  <h3>📤 Đăng bài</h3>
+  <input type="file" id="file">
+  <input type="text" id="text" placeholder="Mô tả bài tập...">
+  <button onclick="upload()">Đăng</button>
+</div>
+
+<div class="box">
+  <h3>📚 Bài tập</h3>
+  <div id="posts"></div>
+</div>
+
+<div class="box">
+  <h3>💬 Chat</h3>
+  <div id="chat"></div>
+  <input type="text" id="msg">
+  <button onclick="send()">Gửi</button>
+</div>
+
+<script>
+  // 🔥 DÁN config Firebase của bạn vào đây
+  const firebaseConfig = {
+    apiKey: "YOUR_KEY",
+    authDomain: "YOUR_DOMAIN",
+    projectId: "YOUR_ID",
+    storageBucket: "YOUR_BUCKET",
+    appId: "YOUR_APP_ID"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  const storage = firebase.storage();
+
+  // 🔐 Đăng nhập
+  function login() {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider);
+  }
+
+  // 📤 Upload bài
+  function upload() {
+    const file = document.getElementById("file").files[0];
+    const text = document.getElementById("text").value;
+
+    if (!file) return alert("Chọn file!");
+
+    const ref = storage.ref("files/" + Date.now());
+    ref.put(file).then(snapshot => {
+      snapshot.ref.getDownloadURL().then(url => {
+        db.collection("posts").add({
+          text: text,
+          file: url,
+          time: Date.now()
+        });
+      });
+    });
+  }
+
+  // 📥 Hiển thị bài
+  db.collection("posts").orderBy("time", "desc")
+    .onSnapshot(snap => {
+      let html = "";
+      snap.forEach(doc => {
+        const d = doc.data();
+        html += `
+          <div>
+            <p>${d.text}</p>
+            <img src="${d.file}">
+          </div>
+          <hr>
+        `;
+      });
+      document.getElementById("posts").innerHTML = html;
+    });
+
+  // 💬 Chat
+  function send() {
+    const msg = document.getElementById("msg").value;
+    if (!msg) return;
+
+
+
+
+
+
+
+
+
+
+    
+
+    db.collection("chat").add({
+      text: msg,
+      time: Date.now()
+    });
+
+    document.getElementById("msg").value = "";
+  }
+
+  db.collection("chat").orderBy("time")
+    .onSnapshot(snap => {
+      let html = "";
+      snap.forEach(doc => {
+        html += "<p>" + doc.data().text + "</p>";
+      });
+      document.getElementById("chat").innerHTML = html;
+    });
+</script>
+
+</body>
+</html>
